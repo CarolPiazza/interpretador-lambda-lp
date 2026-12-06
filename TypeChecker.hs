@@ -33,7 +33,12 @@ inferType ctx (Sum e1 e2) = do
     if t1 == TInt && t2 == TInt 
       then Right TInt 
       else Left "Erro: Soma exige dois inteiros"
--- Fazer para Mult
+inferType ctx (Mult e1 e2) = do 
+    t1 <- inferType ctx e1 
+    t2 <- inferType ctx e2 
+    if t1 == TInt && t2 == TInt 
+      then Right TInt 
+      else Left "Erro: Multiplicação exige dois inteiros"
 inferType ctx (Equal e1 e2) = do 
     t1 <- inferType ctx e1
     t2 <- inferType ctx e2 
@@ -49,6 +54,12 @@ inferType ctx (If e1 e2 e3) = do
       else if tThen /= tElse 
              then Left "Erro: Ramos do 'if' devem ter o mesmo tipo"
              else Right tThen 
+inferType ctx (Let x tDecl e1 e2) = do
+    t1 <- inferType ctx e1
+    if t1 == tDecl
+      then inferType ((x, tDecl) : ctx) e2
+      else Left $ "Tipo incorreto no let para " ++ x 
+                  ++ ". Esperado: " ++ show tDecl ++ " Recebido: " ++ show t1
 
 typecheck :: Expr -> Expr 
 typecheck e = case inferType [] e of 
