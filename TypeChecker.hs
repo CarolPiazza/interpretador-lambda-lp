@@ -72,7 +72,20 @@ inferType ctx (Let x tDecl e1 e2) = do
       then inferType ((x, tDecl) : ctx) e2
       else Left $ "Tipo incorreto no let para " ++ x 
                   ++ ". Esperado: " ++ show tDecl ++ " Recebido: " ++ show t1
-
+inferType ctx (Pair e1 e2) = do -- tuplass
+    t1 <- inferType ctx e1
+    t2 <- inferType ctx e2
+    Right (TPair t1 t2)
+inferType ctx (Fst e) = do
+    t <- inferType ctx e
+    case t of
+      TPair t1 _ -> Right t1
+      _          -> Left "Erro: fst exige uma tupla"
+inferType ctx (Snd e) = do
+    t <- inferType ctx e
+    case t of
+      TPair _ t2 -> Right t2
+      _          -> Left "Erro: snd exige uma tupla"
 typecheck :: Expr -> Expr 
 typecheck e = case inferType [] e of 
                 Right _  -> e 
