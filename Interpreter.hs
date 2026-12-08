@@ -20,6 +20,9 @@ subst (Equal e1 e2) x v = Equal (subst e1 x v) (subst e2 x v)
 subst (If e1 e2 e3) x v = If (subst e1 x v) (subst e2 x v) (subst e3 x v)
 subst (And e1 e2) x v = And (subst e1 x v) (subst e2 x v)
 subst (Or e1 e2) x v = Or (subst e1 x v) (subst e2 x v)
+subst (Pair e1 e2) x v = Pair (subst e1 x v) (subst e2 x v)
+subst (Fst e) x v = Fst (subst e x v)
+subst (Snd e) x v = Snd (subst e x v)
 subst e _ _ = e
 
 step :: Expr -> Expr 
@@ -58,6 +61,15 @@ step (And e1 e2) = And (step e1) e2
 step (Or (Boolean True) _) = Boolean True
 step (Or (Boolean False) e2) = e2
 step (Or e1 e2) = Or (step e1) e2
+step (Fst (Pair e1 _)) = e1
+step (Fst e) = Fst (step e)
+step (Snd (Pair _ e2)) = e2
+step (Snd e) = Snd (step e)
+step (Pair e1 e2) =
+    let e1' = step e1
+     in if e1' /= e1
+          then Pair e1' e2
+          else Pair e1 (step e2)
 step e = e 
 
 execute :: Expr -> [Expr]
