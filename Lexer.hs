@@ -18,6 +18,8 @@ data Token = TokNum Int
            | TokSum
            | TokMult
            | TokEq
+           | TokAnd
+           | TokOr
            | TokAssign
            | TokColon
            | TokLam
@@ -30,7 +32,9 @@ data Expr = Num Int
           | Boolean Bool
           | Sum Expr Expr 
           | Mult Expr Expr 
-          | Equal Expr Expr 
+          | Equal Expr Expr
+          | And Expr Expr
+          | Or Expr Expr
           | If Expr Expr Expr 
           | Var Id 
           | Lam Id Ty Expr
@@ -48,6 +52,8 @@ lexer [] = []
 lexer ('+':cs)     = TokSum : lexer cs 
 lexer ('*':cs)     = TokMult : lexer cs
 lexer ('=':'=':cs) = TokEq : lexer cs
+lexer ('&':'&':cs) = TokAnd : lexer cs
+lexer ('|':'|':cs) = TokOr : lexer cs
 lexer ('=':cs)     = TokAssign : lexer cs
 lexer (':':cs)     = TokColon : lexer cs
 lexer ('\\':cs)    = TokLam : lexer cs
