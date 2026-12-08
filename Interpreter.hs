@@ -18,7 +18,9 @@ subst (Sum e1 e2) x v = Sum (subst e1 x v) (subst e2 x v)
 subst (Mult e1 e2) x v = Mult (subst e1 x v) (subst e2 x v)
 subst (Equal e1 e2) x v = Equal (subst e1 x v) (subst e2 x v)
 subst (If e1 e2 e3) x v = If (subst e1 x v) (subst e2 x v) (subst e3 x v)
-subst e _ _ = e 
+subst (And e1 e2) x v = And (subst e1 x v) (subst e2 x v)
+subst (Or e1 e2) x v = Or (subst e1 x v) (subst e2 x v)
+subst e _ _ = e
 
 step :: Expr -> Expr 
 step (Sum (Num n1) (Num n2)) = Num (n1 + n2)
@@ -50,6 +52,12 @@ step (If e1 e2 e3) =
 step (App (Lam x t body) arg) = subst body x arg
 step (App e1 e2) = App (step e1) e2
 step (Let x _ e1 e2) = subst e2 x e1
+step (And (Boolean True) e2) = e2
+step (And (Boolean False) _) = Boolean False
+step (And e1 e2) = And (step e1) e2
+step (Or (Boolean True) _) = Boolean True
+step (Or (Boolean False) e2) = e2
+step (Or e1 e2) = Or (step e1) e2
 step e = e 
 
 execute :: Expr -> [Expr]
