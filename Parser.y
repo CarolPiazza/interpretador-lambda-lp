@@ -22,6 +22,8 @@ import Lexer
     '+'     { TokSum }
     '*'     { TokMult }
     '=='    { TokEq }
+    '&&'    { TokAnd }
+    '||'    { TokOr }
     '='     { TokAssign }
     ':'     { TokColon }
     '\\'    { TokLam }
@@ -31,6 +33,8 @@ import Lexer
 
 %right '->'
 %nonassoc else in
+%left '||'
+%left '&&'
 %nonassoc '=='
 %left '+'
 %left '*'
@@ -45,6 +49,8 @@ Exp : num                            { Num $1 }
     | Exp '+' Exp                    { Sum $1 $3 }
     | Exp '*' Exp                    { Mult $1 $3 }
     | Exp '==' Exp                   { Equal $1 $3 }
+    | Exp '&&' Exp                   { And $1 $3 }
+    | Exp '||' Exp                   { Or $1 $3 }
     | Exp Exp %prec APP              { App $1 $2 }
     | '\\' id ':' Type '->' Exp      { Lam $2 $4 $6 }
     | if Exp then Exp else Exp       { If $2 $4 $6 }
