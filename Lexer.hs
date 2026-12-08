@@ -25,6 +25,9 @@ data Token = TokNum Int
            | TokLam
            | TokArrow
            | TokOpenPar
+           | TokFst     -- (tupla) first
+           | TokComma -- (tupla) virgula
+           | TokSnd -- (tupla) second
            | TokClosePar
            deriving (Show, Eq)
 
@@ -40,10 +43,14 @@ data Expr = Num Int
           | Lam Id Ty Expr
           | App Expr Expr 
           | Let Id Ty Expr Expr
+          | Pair Expr Expr -- (tupla)
+          | Fst Expr -- (tupla)
+          | Snd Expr -- (tupla)
           deriving (Show, Eq)
 
 data Ty = TInt 
-        | TBool 
+        | TBool
+        | TPair Ty Ty -- tupla
         | TFun Ty Ty
         deriving (Show, Eq)
 
@@ -58,6 +65,7 @@ lexer ('=':cs)     = TokAssign : lexer cs
 lexer (':':cs)     = TokColon : lexer cs
 lexer ('\\':cs)    = TokLam : lexer cs
 lexer ('-':'>':cs) = TokArrow : lexer cs
+lexer (',':cs)     = TokComma : lexer cs -- tupla
 lexer ('(':cs)     = TokOpenPar : lexer cs
 lexer (')':cs)     = TokClosePar : lexer cs
 lexer (c:cs) | isSpace c = lexer cs 
@@ -80,4 +88,6 @@ lexId cs = case span isAlphaNum cs of
              ("in", rest)    -> TokIn : lexer rest
              ("Int", rest)   -> TokTInt : lexer rest
              ("Bool", rest)  -> TokTBool : lexer rest
+             ("fst", rest)   -> TokFst : lexer rest -- tupla
+             ("snd", rest)   -> TokSnd : lexer rest -- tupla
              (idStr, rest)   -> TokId idStr : lexer rest
