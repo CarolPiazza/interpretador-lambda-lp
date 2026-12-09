@@ -17,6 +17,8 @@ subst (Let y t e1 e2) x v
 subst (Sum e1 e2) x v = Sum (subst e1 x v) (subst e2 x v)
 subst (Mult e1 e2) x v = Mult (subst e1 x v) (subst e2 x v)
 subst (Equal e1 e2) x v = Equal (subst e1 x v) (subst e2 x v)
+subst (Lt e1 e2) x v    = Lt (subst e1 x v) (subst e2 x v)
+subst (Gt e1 e2) x v    = Gt (subst e1 x v) (subst e2 x v)
 subst (If e1 e2 e3) x v = If (subst e1 x v) (subst e2 x v) (subst e3 x v)
 subst (And e1 e2) x v = And (subst e1 x v) (subst e2 x v)
 subst (Or e1 e2) x v = Or (subst e1 x v) (subst e2 x v)
@@ -47,6 +49,20 @@ step (Equal (Num n1) e2) =
 step (Equal e1 e2) = 
     let e1' = step e1 
      in Equal e1' e2
+step (Lt (Num n1) (Num n2)) = Boolean (n1 < n2)
+step (Lt (Num n1) e2) = 
+    let e2' = step e2 
+     in Lt (Num n1) e2'
+step (Lt e1 e2) = 
+    let e1' = step e1 
+     in Lt e1' e2
+step (Gt (Num n1) (Num n2)) = Boolean (n1 > n2)
+step (Gt (Num n1) e2) = 
+    let e2' = step e2 
+     in Gt (Num n1) e2'
+step (Gt e1 e2) = 
+    let e1' = step e1 
+     in Gt e1' e2
 step (If (Boolean True) e2 _) = e2
 step (If (Boolean False) _ e3) = e3
 step (If e1 e2 e3) = 

@@ -45,6 +45,18 @@ inferType ctx (Equal e1 e2) = do
     if t1 == TInt && t2 == TInt 
       then Right TBool 
       else Left "Erro: Comparação exige dois inteiros"
+inferType ctx (Lt e1 e2) = do 
+    t1 <- inferType ctx e1 
+    t2 <- inferType ctx e2 
+    if t1 == TInt && t2 == TInt 
+      then Right TBool 
+      else Left "Erro: Operador '<' exige dois inteiros"      
+inferType ctx (Gt e1 e2) = do 
+    t1 <- inferType ctx e1 
+    t2 <- inferType ctx e2 
+    if t1 == TInt && t2 == TInt 
+      then Right TBool 
+      else Left "Erro: Operador '>' exige dois inteiros"
 inferType ctx (And e1 e2) = do
     t1 <- inferType ctx e1
     t2 <- inferType ctx e2

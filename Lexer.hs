@@ -25,6 +25,8 @@ data Token = TokNum Int
            | TokLam
            | TokArrow
            | TokOpenPar
+           | TokLt        -- (menor que)
+           | TokGt        -- (maior que)
            | TokFst     -- (tupla) first
            | TokComma -- (tupla) virgula
            | TokSnd -- (tupla) second
@@ -38,6 +40,8 @@ data Expr = Num Int
           | Equal Expr Expr
           | And Expr Expr
           | Or Expr Expr
+          | Lt Expr Expr  -- (menor que)
+          | Gt Expr Expr  -- (maior que)
           | If Expr Expr Expr 
           | Var Id 
           | Lam Id Ty Expr
@@ -62,6 +66,8 @@ lexer ('=':'=':cs) = TokEq : lexer cs
 lexer ('&':'&':cs) = TokAnd : lexer cs
 lexer ('|':'|':cs) = TokOr : lexer cs
 lexer ('=':cs)     = TokAssign : lexer cs
+lexer ('<':cs)     = TokLt : lexer cs
+lexer ('>':cs)     = TokGt : lexer cs
 lexer (':':cs)     = TokColon : lexer cs
 lexer ('\\':cs)    = TokLam : lexer cs
 lexer ('-':'>':cs) = TokArrow : lexer cs

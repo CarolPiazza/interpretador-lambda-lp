@@ -22,6 +22,8 @@ import Lexer
     '+'     { TokSum }
     '*'     { TokMult }
     '=='    { TokEq }
+    '<'     { TokLt }
+    '>'     { TokGt }
     '&&'    { TokAnd }
     '||'    { TokOr }
     '='     { TokAssign }
@@ -38,7 +40,7 @@ import Lexer
 %nonassoc else in
 %left '||'
 %left '&&'
-%nonassoc '=='
+%nonassoc '==' '<' '>'
 %left '+'
 %left '*'
 %left APP num id true false '(' '\\' if let fst snd
@@ -52,6 +54,8 @@ Exp : num                            { Num $1 }
     | Exp '+' Exp                    { Sum $1 $3 }
     | Exp '*' Exp                    { Mult $1 $3 }
     | Exp '==' Exp                   { Equal $1 $3 }
+    | Exp '<' Exp                    { Lt $1 $3 }
+    | Exp '>' Exp                    { Gt $1 $3 }
     | Exp '&&' Exp                   { And $1 $3 }
     | Exp '||' Exp                   { Or $1 $3 }
     | Exp Exp %prec APP              { App $1 $2 }
